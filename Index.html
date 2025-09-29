@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>I ❤️ You</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#ff3366}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{background: radial-gradient(circle at 10% 10%, #112, #060614 40%), var(--bg); display:grid;place-items:center;color:#fff}
+    .card{width:min(760px,94%);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:20px;padding:32px;box-shadow:0 10px 40px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+    h1{font-size:clamp(28px,5vw,48px);margin:0 0 8px;letter-spacing:1px;text-align:center}
+    .subtitle{text-align:center;margin:0 0 24px;color:#cbd5e1}
+
+    /* Animated heart */
+    .heart-wrap{display:flex;gap:12px;justify-content:center;margin-bottom:18px}
+    .heart{width:84px;height:84px;position:relative;transform:scale(0.9) rotate(-10deg)}
+    .heart:before,.heart:after{content:"";position:absolute;left:42px;top:0;width:42px;height:68px;background:var(--accent);border-radius:42px 42px 0 0;transform:rotate(-45deg);transform-origin:0 100%}
+    .heart:after{left:0;transform:rotate(45deg);transform-origin:100% 100%}
+    .pulse{animation:pulse 1.8s infinite cubic-bezier(.2,.9,.2,1)}
+    @keyframes pulse{0%{transform:scale(0.9)}30%{transform:scale(1.14)}60%{transform:scale(0.98)}100%{transform:scale(1)}}
+
+    /* Typing text */
+    .message{font-family: 'Georgia', serif;font-size:clamp(18px,3vw,24px);text-align:center;white-space:nowrap;overflow:hidden;border-right:3px solid rgba(255,255,255,0.12);width:fit-content;margin:0 auto;padding-right:6px}
+    .blink{animation:blink 1s steps(1) infinite}
+    @keyframes blink{50%{border-color:transparent}}
+
+    /* Floating hearts */
+    .floaters{position:absolute;inset:0;pointer-events:none}
+    .f{position:absolute;bottom:-20px;opacity:0.9;font-size:18px;animation:rise linear infinite}
+    @keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(-140vh) rotate(360deg);opacity:0}}
+
+    /* Buttons */
+    .controls{display:flex;gap:12px;justify-content:center;margin-top:18px}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.12);padding:10px 16px;border-radius:12px;color:#fff;cursor:pointer;font-weight:600;backdrop-filter: blur(6px)}
+    .btn.rose{border-color:var(--accent);box-shadow:0 6px 18px rgba(255,51,102,0.12)}
+
+    footer{margin-top:22px;text-align:center;color:#94a3b8;font-size:13px}
+
+    /* Responsive */
+    @media (max-width:420px){.heart{width:64px;height:64px}}
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <div class="heart-wrap">
+      <div class="heart pulse" aria-hidden="true"></div>
+    </div>
+    <h1>I ❤️ You</h1>
+    <p class="subtitle">A little surprise — made just for you</p>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div id="message" class="message"></div><div class="blink" style="height:28px">&nbsp;</div>
+      <div class="controls">
+        <button class="btn rose btn-play" onclick="startShow()">Show message</button>
+        <button class="btn" id="toggle-music">Play music</button>
+      </div>
+    </div>
+
+    <div class="floaters" id="floaters"></div>
+
+    <footer>Open this on a phone or laptop — tap the heart if you like it 💌</footer>
+  </div>
+
+  <audio id="song" loop>
+    <source src="data:audio/mpeg;base64,//uQZAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAACcQCA..." type="audio/mpeg">
+  </audio>
+
+  <script>
+    // --------- Typing effect ---------
+    const msg = "Hey love, every day with you feels like home. I love you more than words can say. 💖";
+    const el = document.getElementById('message');
+    let idx=0; let typing=false;
+    function typeNext(){
+      if(idx<=msg.length){
+        el.textContent = msg.slice(0,idx);
+        idx++;
+        setTimeout(typeNext, 60 + Math.random()*60);
+      }
+    }
+    function startShow(){
+      if(typing) return; typing=true; idx=0; el.textContent=''; typeNext(); spawnHearts();
+      document.querySelector('.heart').classList.add('pulse');
+    }
+
+    // --------- Floating hearts (confetti) ---------
+    function spawnHearts(){
+      const container = document.getElementById('floaters');
+      for(let i=0;i<24;i++){
+        const span = document.createElement('div');
+        span.className='f';
+        span.style.left = (Math.random()*100)+'%';
+        span.style.fontSize = (12 + Math.random()*28)+'px';
+        span.style.animationDuration = (6 + Math.random()*10)+'s';
+        span.style.opacity = 0.9*Math.random();
+        span.textContent = ['💖','💕','🌟','✨','❤️'][Math.floor(Math.random()*5)];
+        container.appendChild(span);
+        setTimeout(()=>span.remove(), 16000);
+      }
+    }
+
+    // ------- Play simple tune (user optional) -------
+    const musicBtn = document.getElementById('toggle-music');
+    const audio = document.getElementById('song');
+    musicBtn.addEventListener('click',()=>{
+      if(audio.paused){
+        audio.play().catch(()=>{});
+        musicBtn.textContent='Pause music';
+      } else { audio.pause(); musicBtn.textContent='Play music'; }
+    });
+
+    // Accessibility: tap heart to restart
+    document.querySelector('.heart').addEventListener('click', ()=>{
+      startShow();
+    });
+  </script>
+</body>
+</html>
